@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Sales Forecasting - Dinamis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { 
+            background: radial-gradient(circle at center, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e9ecef;
+            font-family: 'Rajdhani', 'Segoe UI', sans-serif; /* Font ala game jika ada */
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05) !important;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6) !important;
+            color: white !important;
+        }
+
+        h2, h1 {
+            text-shadow: 0 0 10px #4e73df, 0 0 20px #22d1ee;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .btn-primary, .btn-custom {
+            background: linear-gradient(45deg, #4e73df, #22d1ee) !important;
+            border: none !important;
+            font-weight: bold !important;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(78, 115, 223, 0.5);
+            transition: 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 25px rgba(34, 209, 238, 0.8);
+        }
+
+        .form-control {
+            background: rgba(0, 0, 0, 0.3) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            color: #22d1ee !important;
+        }
+
+        .form-control:focus {
+            border-color: #22d1ee !important;
+            box-shadow: 0 0 10px rgba(34, 209, 238, 0.5) !important;
+        }
+
+        .alert-info, .card-body p {
+            background: rgba(0, 0, 0, 0.2);
+            border-left: 4px solid #22d1ee;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .table {
+            color: #e9ecef !important;
+        }
+
+        .table thead {
+            background: rgba(78, 115, 223, 0.3) !important;
+        }
+
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(255, 255, 255, 0.02) !important;
+        }
+
+        .display-4 {
+            color: #22d1ee;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(34, 209, 238, 0.5);
+        }
+
+        .container {
+            max-width: 1100px;
+        }
+
+        img {
+            border-radius: 10px;
+            filter: brightness(0.9) contrast(1.1);
+            background: white;
+            padding: 5px;
+        }
+
+        .form-label {
+        color: #22d1ee !important;
+        text-shadow: 0 0 5px rgba(34, 209, 238, 0.3);
+        }
+
+        .text-muted {
+            color: #a0a0a0 !important;
+        }
+
+        h5.text-muted {
+            color: #e9ecef !important; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .small.text-muted.italic, 
+        p.small.text-muted {
+            color: #ced4da !important;
+            font-style: italic;
+        }
+
+        .card p strong {
+            color: #22d1ee;
+        }
+
+        ::placeholder {
+            color: rgba(34, 209, 238, 0.5) !important;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="card p-4 mb-4">
+        <h2 class="text-center fw-bold mb-4">Prediksi Penjualan Video Game</h2>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">1. Unggah Dataset (file.csv):</label>
+                    <input type="file" name="file_csv" class="form-control" accept=".csv" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">2. Masukkan Tahun Yang Ingin Diprediksi:</label>
+                    <input type="number" name="tahun_prediksi" class="form-control" placeholder="Contoh: 2026" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-custom w-100 fw-bold">HITUNG REGRESI LINEAR</button>
+        </form>
+    </div>
+
+    {% if plot_url %}
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card p-4 text-center border-start border-success border-5">
+                <h5 class="text-muted">Prediksi Penjualan Global Tahun {{ tahun_target }}</h5>
+                <h1 class="display-4 fw-bold text-success">{{ prediksi_hasil }} <small class="h3">Unit</small></h1>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card p-3">
+                <img src="data:image/png;base64,{{ plot_url }}" class="img-fluid rounded shadow-sm">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 h-100">
+                <h5 class="fw-bold border-bottom pb-2">Evaluasi Model</h5>
+                <p><strong>Akurasi (R²):</strong> {{ r2 }}</p>
+                <p><strong>MAE:</strong> {{ mae }}</p>
+                <p><strong>MSE:</strong> {{ mse }}</p>
+                <hr>
+                <p class="small text-muted italic">Titik hijau pada grafik merepresentasikan posisi tahun <strong>{{ tahun_target }}</strong> berdasarkan tren historis.</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>
